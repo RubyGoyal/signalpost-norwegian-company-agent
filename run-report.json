@@ -1,0 +1,138 @@
+{
+  "run_id": "run-2026-12-05T13-20-33-662Z",
+  "started_at": "2026-12-05T13:20:33.662Z",
+  "completed_at": "2026-12-05T13:23:22.065Z",
+  "input_file": "site/companies.txt",
+  "input_count": 56,
+  "envelope_count": 56,
+  "one_envelope_per_input": true,
+  "skipped_input_lines": 2,
+  "duplicate_inputs_merged": 0,
+  "states": {
+    "available": 56
+  },
+  "companies_with_family_available": {
+    "legal_identity": 56,
+    "registered_address": 56,
+    "industry": 56,
+    "employees": 32,
+    "status_flags": 56,
+    "roles": 56,
+    "locations": 56,
+    "annual_accounts": 54,
+    "official_website": 49,
+    "company_profiles": 26,
+    "contact_points": 54,
+    "group_structure": 56,
+    "public_activity": 56,
+    "job_postings": 3
+  },
+  "official_website_outcomes": {
+    "available:registered_and_verified_on_site": 45,
+    "available:verified_on_site_via_name_domain_check": 1,
+    "available:verified_on_site_via_registered_email_domain": 1,
+    "not_available:registered_website_not_reachable": 5,
+    "available:registered_in_enhetsregisteret": 2,
+    "failed:website_check_incomplete": 1,
+    "not_available:registered_website_not_verified": 1
+  },
+  "quality": {
+    "all_checks_passed": true,
+    "issues": 0,
+    "checks": {
+      "claims_without_evidence": 0,
+      "evidence_without_source_url_time_or_hash": 0,
+      "duplicate_claim_ids": 0,
+      "website_facts_without_a_verified_website": 0,
+      "news_posts_without_publish_date": 0,
+      "website_job_ads_without_hiring_organisation": 0,
+      "summary_statements_citing_missing_evidence": 0,
+      "failed_envelopes_with_claims": 0
+    },
+    "claims_by_family": {
+      "legal_identity": 473,
+      "registered_address": 79,
+      "industry": 226,
+      "employees": 32,
+      "status_flags": 168,
+      "official_website": 49,
+      "annual_accounts": 2283,
+      "group_structure": 120,
+      "contact_points": 124,
+      "roles": 428,
+      "locations": 410,
+      "public_activity": 430,
+      "company_profiles": 58,
+      "job_postings": 14
+    },
+    "claims_by_source_class": {
+      "official_registry": 4724,
+      "company_owned": 208,
+      "official_job_board": 7
+    },
+    "websites": {
+      "published_by_how_verified": {
+        "registered_and_verified_on_site": 45,
+        "verified_on_site_via_name_domain_check": 1,
+        "verified_on_site_via_registered_email_domain": 1,
+        "registered_in_enhetsregisteret": 2
+      },
+      "not_published_by_reason": {
+        "not_available:registered_website_not_reachable": 5,
+        "failed:website_check_incomplete": 1,
+        "not_available:registered_website_not_verified": 1
+      }
+    },
+    "from_company_websites": {
+      "companies_with_verified_website": 47,
+      "social_profiles": 58,
+      "dated_news_posts": 72,
+      "dated_news_posts_from_feeds": 52,
+      "job_ads": 7,
+      "role_email_addresses": 16,
+      "main_phone_numbers": 8
+    }
+  },
+  "total_claims": 4894,
+  "refresh_changes_detected": 7,
+  "requests_total": 9227,
+  "requests_by_source": {
+    "brreg": 287,
+    "nav": 8527,
+    "company_websites": 413
+  },
+  "runtime_seconds": 168,
+  "per_company_runtime_ms": {
+    "p50": 7504,
+    "p95": 12366
+  },
+  "third_party_cost_usd": 0,
+  "models_used": [],
+  "sources": [
+    "data.brreg.no Enhetsregisteret (entities, roles, sub-units, update feed)",
+    "data.brreg.no Regnskapsregisteret",
+    "pam-stilling-feed.nav.no (NAV job vacancy feed)",
+    "company-owned websites (robots.txt honoured)"
+  ],
+  "company_websites": {
+    "checked": true,
+    "disabled_reason": null
+  },
+  "nav_job_feed": {
+    "ok": true,
+    "token": "public",
+    "window_days": 60,
+    "feed_pages": 115,
+    "entries_read": 113165,
+    "active_ads": 8411,
+    "window_from": "2026-10-06T13:20:34.438Z",
+    "window_to": "2026-12-05T14:17:52.851789+01:00",
+    "retrieved_at": "2026-12-05T13:20:34.438Z",
+    "first_page_url": "https://pam-stilling-feed.nav.no/api/v1/feed",
+    "details_total": 8411,
+    "details_scanned": 8411,
+    "detail_errors": 0,
+    "detail_scan_complete": true,
+    "detail_seconds": 131
+  }
+}
