@@ -1,5 +1,5 @@
 // Picks a random sample of registered Norwegian entities from Enhetsregisteret
-// for smoke-testing the agent. Not part of the evaluator command.
+// for smoke-testing the agent.
 //
 //   npx tsx scripts/sample-batch.ts 100 examples/smoke-100.txt
 
@@ -11,7 +11,7 @@ const outFile = process.argv[3] || 'examples/smoke-100.txt';
 const BASE = 'https://data.brreg.no/enhetsregisteret/api/enheter';
 const UA = 'signalpost-agent/1.0 (+https://github.com/RubyGoyal/signalpost-norwegian-company-agent)';
 
-// Weighted towards forms that file annual accounts (the challenge universe).
+// Weighted towards forms that file annual accounts (the companies with most to report).
 const FORMS: [string, number][] = [['AS', 80], ['ASA', 3], ['SA', 4], ['STI', 4], ['NUF', 4], ['ANS', 3], ['DA', 2]];
 const pickForm = () => {
   let r = Math.random() * FORMS.reduce((n, [, w]) => n + w, 0);

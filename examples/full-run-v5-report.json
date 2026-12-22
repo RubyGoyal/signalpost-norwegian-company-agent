@@ -1,6 +1,6 @@
 {
  "what": "Full live runs of the official command on 1,000 real companies, on GitHub-hosted runners (workflow .github/workflows/full-run.yml): npm ci, the offline checks, `npx tsx agent/run.ts examples/smoke-1000.txt out`, then the same command again at once as a refresh check. Figures copied from each run's summary (scripts/run-summary.ts).",
- "input": "examples/smoke-1000.txt (1,000 organisation numbers drawn at random from Builderr's company list)",
+ "input": "examples/smoke-1000.txt (1,000 organisation numbers drawn at random from a list of 411,160 Norwegian companies)",
  "runs": [
   {
    "date": "2026-11-02",

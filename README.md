@@ -1,77 +1,36 @@
 # Signalpost: Norwegian company profiles with evidence
 
-Signalpost takes Norwegian organisation numbers and returns one result envelope per company. Each envelope holds the facts that the official Brønnøysund registers hold for that exact organisation number, the company's verified official website with the profiles it links to and its dated news posts, and its live job ads on NAV and on its own careers page. Every fact carries its source URL, where in the source it was found, the retrieval time, and the reporting period where one applies.
+Signalpost researches Norwegian companies and shows where every fact comes from. Give it an organisation number and it returns a profile built from the official Brønnøysund registers, NAV's job feed and the company's own verified website. Every fact carries its source link, where in the source it was found, and when it was read.
 
-Built for the [Builderr Signalpost challenge](https://builderr.ai/challenges/signalpost).
+**Live demo:** [signalpost-g4p5.onrender.com](https://signalpost-g4p5.onrender.com) (free plan, so the first page after a pause can take up to a minute)
 
-## For reviewers
+## The problem
 
-| | |
+Company research tools often mix up a subsidiary with its parent, show job ads that have closed, or state facts nobody can trace. Someone checking a company needs to know that a fact is about *this* company, that it is current, and where to confirm it.
+
+## Product decisions
+
+| Decision | Why |
 |---|---|
-| Run it | `npm ci`, then `npx tsx agent/run.ts <input-file> out` (Node.js 22.12 or later). No AI model, no API keys, $0 per run. |
-| Run it without Node installed | For a harness built around Python: `uv venv && uv pip install .`, then `signalpost <input-file> out`. The install step brings Node in from PyPI, so an empty virtual environment is all that is needed. See "Running from a Python environment". |
-| Try it without installing | Live demo: [signalpost-g4p5.onrender.com](https://signalpost-g4p5.onrender.com). It runs on a free plan, so the first page after a pause can take up to a minute. |
-| Full live run, 1,000 companies | The official command on GitHub's servers, run five times while fixing what it found (latest: 3 November 2026, commit `71ce6e9`): 1,000 of 1,000 envelopes `available`, 60,261 facts each with its evidence, all quality checks passed, 360 seconds. An immediate re-run reported no false removals; its 15 changes are additions from sites that were slow on their first visit. It can be repeated from the Actions tab ("Full live run"), in this repository or in a fork. |
-| Accuracy | A hand check by a person of 52 published website items: of the 43 she could judge, 40 right (every website, social account and news post), 3 wrong (job decisions: one since fixed, one page changed after the run, one open-application list). Claude's separate cross-check of the same items: 49 right, 2 wrong (both fixed), 1 can't tell. The two checks agree on 40 of the 42 items both judged. |
-| Live QA | An outside QA agent (Momentic) tested the live demo and found 10 issues, all fixed. Its second run confirmed 9 of them; the tenth only shows when a source changes, and an offline test covers it. |
-| Offline tests | 158 checks: `npm run check:signalpost` |
+| Fixed rules, no AI model | The same input gives the same answer, every fact can be traced, and a run costs $0 |
+| Missing is never a guess | When a source holds nothing or cannot be read, the profile says so instead of filling the gap |
+| A website must prove it belongs to the company | Registered websites are often a parent's, a chain's or a brand's. Those are left out, with the reason given |
+| Leave out rather than risk a wrong match | A social account that might be the parent group's is not published |
+| Every job ad is opened before it is listed | Old listings and "no open positions" pages never appear as live openings |
+| Changes are tracked | A re-run reports what is new, changed or removed, and a source outage never shows up as a removal |
 
-## Running from a Python environment
+## Results
 
-The agent is TypeScript and normally runs with Node. For a reviewer whose setup has `uv` or `pip`
-but no Node, the repository also installs as a Python package: `pyproject.toml` declares
-[`nodejs-wheel-binaries`](https://pypi.org/project/nodejs-wheel-binaries/), which ships the
-official Node and npm binaries from PyPI. The agent's own code is unchanged by this.
+| Check | Result |
+|---|---|
+| Scale | 1,000 of 1,000 companies completed in 360 seconds, with 60,261 facts, each with its evidence (3 November 2026) |
+| Refresh | An immediate re-run reported no false removals |
+| Accuracy, checked by hand | Ruby Goyal opened the sources for 52 published items from 16 companies. Of the 43 she could judge, 40 were right: every website, social account and news post, and 3 of 6 job decisions |
+| Accuracy, cross-checked by Claude | 49 of the same 52 items right, 2 wrong (both since fixed), 1 unclear. The two checks agree on 40 of the 42 items both judged |
+| Live app | An outside QA agent (Momentic) found 10 issues, all fixed. A second run confirmed 9; the tenth shows only when a source changes and is covered by an offline test |
+| Offline tests | 158 checks |
 
-From an empty virtual environment:
-
-```bash
-uv venv && uv pip install .          # or: python -m venv .venv && .venv/bin/pip install .
-signalpost examples/sample-orgnrs.txt out
-```
-
-The run command installs the Node dependencies once (`npm ci`), then runs
-`npx tsx agent/run.ts <input-file> <out-dir>`, the same command as above, and passes every
-argument through, so the agent's own options work unchanged. Two extra commands help check the
-install without a full run: `signalpost --selftest` runs the offline checks, and
-`signalpost --where` prints the checkout and the Node version. If the package is installed from
-outside the checkout, set `SIGNALPOST_REPO` to it.
-
-Checked on a clean machine with no Node on `PATH`: the install step, all 158 offline checks, and
-a live run all pass this way.
-
-## What's new in version 5
-
-Builderr's feedback on the latest run named three fixes and one way to go further. Each is now a rule in the agent and an offline test.
-
-| Builderr's point | What the agent does now | Offline test |
-|---|---|---|
-| Jobs: only link a page that shows a live opening | Every job ad is opened before it is published, including ads listed in a careers page's structured data. The ad must name the job, must not say it is closed or that there are no openings, and must not send the reader back to a list. A careers page that says "No open positions" or "Ingen ledige stillinger" gives no openings at all, whatever old job data it carries, and the summary says so. "Finner du ingen ledige stillinger som passer?" next to real ads does not hide them. | A careers page saying "ingen ledige stillinger" with a stale posting; an ad page saying there is nothing open; an ad that redirects to the list; an open-application line next to real ads |
-| Social: check the page is for this exact company | An account named after the bare brand is not used for a country arm, region or city unit ("Certego Norge AS", "Bondens Marked Vestfold SA"), on a site that says it is part of a group, or when the site names a holding or parent company with the brand. A link the site itself introduces as a group's or another company's ("Følg Kappa Gruppen på Facebook", also in icon labels) is never used. | A group's account for a country arm; a national body's account for a local unit; a group phrase on the site; a link labelled as the group's |
-| News: only 1 item was found | More dated posts from the company's own verified site: posts shown on the homepage when there is no news page, and the site's feed at the standard address of the common site builders (WordPress `/feed/`, Wix `/blog-feed.xml`) when the site does not declare one. Every post still needs its publish date. A search of the press by company name was tested and left out on purpose (see "No press search" under the rules). | A dated "Siste nytt" card on the homepage (an undated card and a service page left out); an undeclared WordPress feed |
-| Flag what is new | Every summary now has a "What's new" line right after "At a glance": every dated fact from the past 12 months, newest first, each with its evidence (registry changes, annual accounts filed with the revenue change on the year before, board and CEO changes, new locations, name changes, status flags, job ads, website news). When nothing is dated it says so. On a re-run, it also counts the changes since the last check, which keep the previous value and evidence. The web app highlights this line. | Order, evidence and wording of the line; the empty case; the count of changes on a re-run |
-
-**On real sites** (1 November 2026, details in [`examples/live-test-v5-report.json`](examples/live-test-v5-report.json)): the new rules were run on 46 company websites that the agent verifies as the company's own.
-- Jobs: two careers pages say "Vi har for tiden ingen ledige stillinger" (Indre Kåfjord school, FOD), and no jobs were taken from them. A staffing agency's list of its clients' vacancies and a group-wide list on Easycruit were not taken either.
-- News: FOD's 10 posts came from its news page's feed at the standard WordPress address, which the site does not declare.
-- Two news errors were found and fixed: a web shop's product feed read as news (lappeliten.no), and a homepage card dated by the day an office reopens instead of its publish date (treteam.no).
-- Claude cross-checked a sample of 16 of these companies item by item: 49 of 52 items right. It found two more errors, both fixed: a sole proprietor's personal Instagram account published as the firm's (helleland.one), and Homely's live job ads missed because its Jobylon list is filled in by a script.
-- The same sample was then checked by hand by a person: every website, social account and news post she could judge is right; 3 of 6 job decisions were wrong (see "Hand check" under Tests).
-- A full live run of the official command on 1,000 companies, on GitHub's servers, found three more problems on real sites, all fixed: a new site's "Hei, verden!" sample post read as news, a site that did not answer on a re-run reported as removed, and job ads reported as closed when the job list could not be read in time. Two more runs led to a second look for sites that do not answer at first and to reading job ads four at a time; the fifth run left 8 of 1,000 website checks unfinished, down from 36 (see "Full live run on GitHub" under Tests).
-- An outside QA agent tested the deployed web app end to end and found 10 issues (wording, a date shift on re-check, a citation, three older live ads, a broken link, phone layouts). All are fixed, and a second run on the fixed version confirmed 9 of them live; the tenth shows only when a source changes and is covered by an offline test (see "QA run on the live demo" under Tests).
-
-## What's new in version 4
-
-Builderr's audit of version 3 asked for four fixes. Each one is now a rule in the agent, an offline test, and a result on real company websites.
-
-| Builderr's point | What the agent does now | Offline test | On real sites |
-|---|---|---|---|
-| The website must be the company's own, not a parent group or brand site | A website, registered or found, is published only when it shows this company's organisation number or exact name. Group, parent, manager, chain and brand sites are left out, with the reason given, and nothing on them is used. A registered page on a group's site is verified as that page only. | Group site naming several companies, chain site showing the chain's number, brand site, company page on a group site | 31 of the 108 websites registered for the 1,000-company sample are group, parent, manager, chain or brand sites (REMA 1000, OBOS, NorgesGruppen Eiendom and others) and are no longer published; 47 are verified as the company's own |
-| Social links must match this company | An account is published only when its handle is the company's name, or the name of its own verified domain when no other company on the site has that name | Parent-group, sister-company, web-agency and theme accounts in a footer | National Red Cross accounts not used for Oslo Røde Kors; a parent's account on treteam.no left out |
-| News must be real, dated posts | The publish date is read from the post's own block or the site's feed (`pubDate`, `published`); "updated" and "modified" dates are never used. Menu labels, archives, product pages and a shop's "Nyheter" are not news. | "Se flere nyheter", product card, updated-only dates, a neighbour's date, feed `<updated>` | Real dated posts kept (for example 5 on floya.no), product and menu links left out |
-| Jobs must be single ads for this company | Only single ads count: NAV ads by organisation number, and ads whose hiring organisation (structured data or the ad's title) is this company. The careers landing page, NAV and FINN searches and the parent's vacancies are left out. | Careers landing page, FINN and NAV searches, a sister company's ad, the parent's posting, a closed ad | Homely's Jobylon ads found, with Homely as the employer |
-
-Also new: staff members' own email addresses and phone numbers are no longer taken from websites (only role addresses such as post@ and the main number). Every `run-report.json` now has a `quality` section: what was published, what was left out and why, and checks that every claim has evidence and that nothing comes from an unverified website. Details of the real-site check are in [`examples/live-test-v4-report.json`](examples/live-test-v4-report.json).
+The errors each check found became new rules and tests. The full evidence is under [Tests](#tests).
 
 ## Run it
 
@@ -107,6 +66,30 @@ Optional flags and environment variables:
 | `--web` | `SIGNALPOST_WEB` | on | `off` skips the company-website step (reported as not checked) |
 | | `SIGNALPOST_WEBSITE_BUDGET_MS` | 30000 | Time budget for one company's website step |
 | | `SIGNALPOST_JOBS_DETAIL_BUDGET_MS` | 300000 | Time budget for reading every active NAV ad |
+
+## Running from a Python environment
+
+The agent is TypeScript and normally runs with Node. For a setup that has `uv` or `pip`
+but no Node, the repository also installs as a Python package: `pyproject.toml` declares
+[`nodejs-wheel-binaries`](https://pypi.org/project/nodejs-wheel-binaries/), which ships the
+official Node and npm binaries from PyPI. The agent's own code is unchanged by this.
+
+From an empty virtual environment:
+
+```bash
+uv venv && uv pip install .          # or: python -m venv .venv && .venv/bin/pip install .
+signalpost examples/sample-orgnrs.txt out
+```
+
+The run command installs the Node dependencies once (`npm ci`), then runs
+`npx tsx agent/run.ts <input-file> <out-dir>`, the same command as above, and passes every
+argument through, so the agent's own options work unchanged. Two extra commands help check the
+install without a full run: `signalpost --selftest` runs the offline checks, and
+`signalpost --where` prints the checkout and the Node version. If the package is installed from
+outside the checkout, set `SIGNALPOST_REPO` to it.
+
+Checked on a clean machine with no Node on `PATH`: the install step, all 158 offline checks, and
+a live run all pass this way.
 
 ## What each envelope contains
 
@@ -195,7 +178,7 @@ Optional flags and environment variables:
 ## Models, APIs, cost and secrets
 
 - **Models:** none. No LLM or paid API is used; all sources are free public APIs.
-- **Third-party cost per official run:** $0.
+- **Third-party cost per run:** $0.
 - **Caches:** no external cache. The only stored data is the local `.signalpost-state/` folder with each company's previous snapshot, used to detect changes on refresh. Delete it for a cold start.
 - **Expected runtime:** about 5 to 6 minutes for 1,000 companies, website step included (299 to 365 seconds across five runs on GitHub-hosted runners, 2 and 3 November 2026). Registry research and the website step run in parallel with the NAV read. `--deadline-seconds` guarantees a complete file within any budget.
 - **Secrets:** none required. NAV's job feed uses its published public token, fetched at run time from `https://pam-stilling-feed.nav.no/api/publicToken`; a NAV-issued token can be supplied instead with `SIGNALPOST_NAV_TOKEN`. No keys are stored or logged. `.env*` files are git-ignored.
@@ -207,44 +190,12 @@ Optional flags and environment variables:
 npm run test:agent                    # offline self-test
 npm run check:signalpost              # type check + offline self-test
 npm run check:signalpost-showcase     # builds the web app
-npm run check:signalpost-challenge    # live run on 10 well-known companies (examples/sample-orgnrs.txt)
+npm run check:signalpost-live         # live run on 10 well-known companies (examples/sample-orgnrs.txt)
 ```
 
-**Live smoke test (17 October 2026):** 100 randomly sampled real companies, all 100 envelopes `available`, 0 source errors, 0 integrity issues, 5,292 claims, 400 requests, 19 s, $0. An immediate re-run on the same companies detected 0 changes. Details are in [`examples/smoke-100-report.json`](examples/smoke-100-report.json), with the sample in `examples/smoke-100.txt`.
+### Hand check
 
-**v2 live smoke test (same 100 companies):** hiring, public activity and the new registry fields. Public activity was found for 89 of 100 companies (243 dated events), group membership for 100, latest filed accounts year for 92, share capital for 86, contact points for 63 and former names for 50. One company had a confirmed active NAV job ad, matched through its sub-unit's organisation number. 0 integrity issues; an immediate re-run detected 0 changes. Details are in [`examples/smoke-100-v2-report.json`](examples/smoke-100-v2-report.json).
-
-**1,000-company live test (21 October 2026, the version before this one):** 1,000 companies drawn at random from Builderr's official company list. All 1,000 envelopes were `available`, with 0 integrity issues, 60,012 claims and 5,012 requests, in 228 s. An immediate re-run detected 0 changes. Two gaps showed up. Only 11% of companies register a website. NAV ads posted under a brand name were missed: 1 of 3 companies with active ads was found. This version's website step and organisation-number ad index address both. Details are in [`examples/smoke-1000-report.json`](examples/smoke-1000-report.json), with the sample in `examples/smoke-1000.txt`.
-
-**Live check of this version's website rules (23 October 2026, after Builderr's audit of version 3):** every website registered in Enhetsregisteret for the same 1,000 companies (108) was checked with the agent's own code, loaded from GitHub at the tested commit and run on each company's site.
-- Version 3 published all of them as the company's website. This version publishes 47 that it verifies as the company's own (by organisation number or exact name) and keeps one it cannot read whose domain carries the company name.
-- 31 are group, parent, manager, chain or brand sites and are no longer published: REMA 1000's site for a REMA store, Baker Hansen's for its franchisee, OBOS, USBL, Vestbo and other housing managers' sites for housing co-ops, and parents' sites such as NorgesGruppen Eiendom, Ragde Eiendom and AVA Eiendom. Nothing from them (social links, news, jobs) is used. Nine more are empty, parked, closed or unrelated pages.
-- Oslo Røde Kors is verified as its own page on rodekors.no, and the national Red Cross accounts are not used.
-- Fixed from this check: two own sites that were missed, brand accounts named after the company's own domain, Jobylon ads without structured data, and staff members' personal email addresses and phones (only role addresses and the main number are published now).
-
-Details are in [`examples/live-test-v4-report.json`](examples/live-test-v4-report.json).
-
-**Live test of version 3 (22 October 2026, same 1,000 companies):**
-- **Registry research:** 1,000 of 1,000 envelopes `available`, 0 integrity issues, 183 s. An immediate re-run detected 0 changes and produced identical claim IDs.
-- **Hiring:** all 9,275 active NAV ads were read and indexed in about 4 minutes. The companies with active ads went from 1 to 3, and the attached ads from 1 to 5, including ads posted under brand names.
-- **Websites:** the check was run on real company sites:
-  - Five were verified: by organisation number, by the company name on the homepage, or by the full legal name in the footer.
-  - A "Coming Soon" placeholder and a group brand site (coop.no for a Coop entity) were correctly not published.
-  - The verified site that has profile links yielded its Facebook, Instagram and LinkedIn pages.
-- **Website news and careers pages:** the check was run on five more real sites. CERTEGO's news page gave 10 dated items since 2025, and three sites gave their careers page and their LinkedIn, Facebook and YouTube pages. A holding company whose registered site shows its operating company's number was not verified. Two problems this check found were fixed: pages about working at the company were counted as openings, and an article was read as the news page.
-- **Candidates in the sample:** 108 companies register a website. Another 113 can be checked through their registered email domain, and 880 through domains spelled from their name.
-
-Details of that test are in [`examples/live-test-v3-report.json`](examples/live-test-v3-report.json).
-
-**Live check of version 5 (1 November 2026):** the version 5 rules were re-run on the registered websites of the same 1,000 companies that version 4 publishes (63 sites; 46 verified as the company's own and read, 15 did not load).
-- Jobs: 8 careers pages read. Two say there are no open positions (Indre Kåfjord school, FOD), and no jobs were taken from them; a staffing agency's clients' vacancies and a group-wide list were not taken either. Homely's page links only to its Jobylon list, which a script fills in, so no ads were taken; the cross-check below found live ads there, and the agent now reads such lists.
-- Social: 44 accounts published. 11 were left out, for example a handle with a place word ("fodoslo") or a brand account on a site that names another company carrying the brand (Treteam AS). These rules leave out an account that may be right rather than publish a parent's.
-- News: dated posts for 9 companies, including 10 from a feed found at the standard WordPress address.
-- Found and fixed: a web shop's product feed read as news, and a homepage card dated by an office's reopening day instead of the post's publish date.
-
-Details are in [`examples/live-test-v5-report.json`](examples/live-test-v5-report.json).
-
-**Hand check by a person (3 November 2026):** Ruby Goyal checked a sample of the version 5 output herself, opening each source, without the agent's code or Claude's verdicts: 16 of the companies above (12 drawn at random, and 4 whose careers pages the agent read), 52 items in all.
+Ruby Goyal checked 52 items from 16 companies on 3 November 2026, opening each source herself, without the agent's code or Claude's verdicts. Twelve companies were drawn at random; the other four were picked because the agent had read their careers pages.
 
 | Source | Items | Right | Wrong | Can't tell | Right, of those judged |
 |---|---|---|---|---|---|
@@ -254,15 +205,15 @@ Details are in [`examples/live-test-v5-report.json`](examples/live-test-v5-repor
 | Jobs | 7 | 3 | 3 | 1 | 50% |
 | All | 52 | 40 | 3 | 9 | 93% |
 
-- Every website, every social account she could open and every news post she could date is right.
-- Jobs, wrong: Homely's live ads behind its Jobylon list were missed (fixed since; all 6 are now published). FOD's careers page said "Vi har for tiden ingen ledige stillinger" on 1 and 2 November and showed a new part-time opening on 3 November, so the page changed after the run. Inventura's job list, loaded by a script from Workable, holds five "Åpen søknad" open applications and a staffing-pool posting: the agent does not count open applications as openings.
-- Can't tell: two Instagram accounts behind a login (one, a sole proprietor's private account, was found wrong by Claude's cross-check and is no longer published); six news posts whose page shows no date (Homely, Tre Team), dated in the page's metadata, the site's feed and the post's address, where Claude's cross-check and the QA run confirmed them; and Hapro's job list, which did not display.
-- Agreement with Claude's cross-check (below): the two checks gave the same verdict on 40 of the 42 items both judged; the two that differ are FOD (the page changed in between) and Inventura (open applications).
-- Missed, from her notes: accounts left out by the rules for this exact company (handles with a place word such as "fodoslo", the bare brand of a regional unit, a brand that another company on the site carries), which stay out on purpose. Three misses are now fixed, each with an offline test: a careers page that is itself one job ad (FOD's new opening), an account named exactly after the site's short domain ("ikskole"), and a news post dated only by its WordPress address ("Påskeferie 2026" on treteam.no).
+- **Jobs were the weak spot.** One company's live ads were missed because a script fills in its job list (fixed since). One careers page changed after the run. One list holds only open applications, which the agent leaves out on purpose.
+- **Can't tell** covers accounts behind a login, posts whose page shows no date, and a job list that did not display.
+- Three more misses from her notes are fixed, each with an offline test.
 
-Every mark, with her notes and Claude's verdict for the same item, is in [`examples/hand-check-v5.json`](examples/hand-check-v5.json). To draw such a sample from any run: `npx tsx scripts/handcheck-sample.ts out/envelopes.jsonl handcheck-sample.json 15`.
+Every mark is in [`examples/hand-check-v5.json`](examples/hand-check-v5.json). To draw such a sample from any run: `npx tsx scripts/handcheck-sample.ts out/envelopes.jsonl handcheck-sample.json 15`.
 
-**Cross-check by Claude (2 November 2026):** the same 52 items were also checked by Claude, opening each source and reading it as a person would, without the agent's code. This is a model's check, kept separate from the hand check above.
+### Cross-check by Claude
+
+Claude checked the same 52 items on 2 November 2026 by opening each source, without the agent's code. This is a model's check, kept separate from the hand check.
 
 | Source | Items | Right | Wrong | Can't tell |
 |---|---|---|---|---|
@@ -271,30 +222,15 @@ Every mark, with her notes and Claude's verdict for the same item, is in [`examp
 | News | 18 | 18 | 0 | 0 |
 | Jobs | 7 | 5 | 1 | 1 |
 
-- Wrong, now fixed: a sole proprietor's private Instagram account, named after the owner like the firm's domain (only a handle with the whole business name counts for a sole proprietorship now); and Homely's live Jobylon ads, missed because a script fills in the list (the agent now reads the list's embed script, then each ad). On Homely's real ads, 3 of 6 were then published, and 3 older ads without an end date were left out by the 120-day freshness rule. The QA run below found those 3 still open, so an ad that the employer's own live list still carries is now published whatever its age.
-- Can't tell: three of a staffing agency's vacancies name no employer, so they may be its own hires or its clients'. None are published.
+Both errors are fixed: a sole proprietor's private account published as the firm's, and the missed job ads above. Details are in [`examples/cross-check-v5.json`](examples/cross-check-v5.json).
 
-Every verdict, with the evidence seen, is in [`examples/cross-check-v5.json`](examples/cross-check-v5.json).
+### QA of the live app
 
-**QA run on the live demo (2 November 2026):** Momentic's QA agent tested the deployed web app (Render, commit `a5508d7`) as a user would, with no access to the code: look-ups in every written form, three full profiles (Equinor, Flexiform, Homely) checked against their sources, one registry re-check each, batch filters, export and compare, the How it works page, direct links, Back and Forward, keyboard use and a 375 px phone screen. Look-up, batch results and direct navigation passed. It found 10 issues, all now fixed with offline tests where the agent was involved:
+Momentic's QA agent used the deployed app as a visitor would, with no access to the code: look-ups, full profiles, re-checks, filters, export, compare, keyboard use and a phone screen. It found 10 issues, such as an internal code shown on the Hiring tile, registry dates that moved by one day, a broken link and sideways scrolling on phones. All are fixed. Details are in [`examples/qa-run-v5.json`](examples/qa-run-v5.json).
 
-| Issue found | Fix |
-|---|---|
-| The Hiring tile showed an internal code ("checked nav no active ads last 60 days") | Every reason is shown in plain words ("Checked: no active NAV job ads (last 60 days)") |
-| A re-check moved twelve Equinor registry events one day later and listed them as changes | The registry's nightly updates land just after midnight Norwegian time. Each event is now dated by its UTC day however the feed writes the time (Z, an offset or local time), and an event with the same update id and content is never reported as changed for a one-day difference |
-| The summary's change list printed raw JSON | Every change is written in words ("new registry event: 2026-10-20: website changed: …") |
-| The at-a-glance line cited only Enhetsregisteret for the revenue figure | The app now links every distinct source behind a sentence (here Enhetsregisteret, Regnskapsregisteret, the company website and NAV); the envelope already cited the accounts |
-| Homely: 3 of the 6 ads on its live Jobylon list were left out | They were older than 120 days with no end date, yet still open. An ad the employer's own live list carries is now an opening whatever its age; its own page must still be live |
-| The Regnskapsregisteret link on How it works returned 404 | Links the official dataset page on data.norge.no |
-| Phone: the run command, the sources table and the compare table needed sideways scrolling | The command wraps, sources are listed one per block, and compare lists every company under each fact |
+### Full live runs
 
-**Re-run on the fixed version (2 November 2026, commit `13bfedd`):** the same agent confirmed 9 of the 10 fixes on the live demo, with no new issues: plain hiring wording, Equinor's registry dates unchanged after a re-check (181 facts re-confirmed, no changes), the accounts cited for revenue, all 6 of Homely's live ads, a working accounts link, and the three phone layouts (compare also with three companies). The tenth, the change list in words, appears only when a source has changed, and nothing had changed between the two runs; the offline self-test covers it.
-
-The first run also noted that a filter matching nothing showed an empty table (it now says so, with a button to clear the filters), and that the How it works page still described version 4 (now updated). The full list, with what was verified and what it could not check (NAV absence, social accounts behind a login), is in [`examples/qa-run-v5.json`](examples/qa-run-v5.json).
-
-**Full live run on GitHub:** the repository's Actions tab has a "Full live run" workflow, started by hand. On GitHub's servers it installs with `npm ci`, runs the offline checks, runs the official command on real companies (by default the 1,000 in `examples/smoke-1000.txt`), runs it again to check that an immediate re-run reports no false changes, and saves the envelopes, run reports and logs for download. The run's page shows a summary: states, runtime, requests, quality checks, coverage by kind of fact, and what came from company websites. `npx tsx scripts/run-summary.ts out` prints the same summary for any local run.
-
-Results of the five runs (2 and 3 November 2026; details in [`examples/full-run-v5-report.json`](examples/full-run-v5-report.json)):
+The "Full live run" workflow in the Actions tab installs the agent on GitHub's servers, runs the offline checks, runs it on 1,000 real companies, then runs it again to look for false changes. Results from 2 and 3 November 2026:
 
 | | Run 1 (`ffcba6e`) | Run 2 (`a44e21b`) | Run 3 (`0788c6e`) | Run 4 (`64ce675`) | Run 5 (`71ce6e9`) |
 |---|---:|---:|---:|---:|---:|
@@ -302,47 +238,32 @@ Results of the five runs (2 and 3 November 2026; details in [`examples/full-run-
 | Facts, all with evidence | 60,254 | 60,253 | 60,262 | 60,232 | 60,261 |
 | Quality checks | all passed | all passed | all passed | all passed | all passed |
 | Runtime | 312 s | 299 s | 314 s | 365 s | 360 s |
-| Requests (registry / NAV / websites) | 5,003 / 8,383 / 2,790 | 5,003 / 8,400 / 2,862 | 5,003 / 8,249 / 2,921 | 5,003 / 8,270 / 2,851 | 5,003 / 8,289 / 3,293 |
 | Website checks that could not finish | 36 | 32 | 14 | 22 | 8 |
 | Changes flagged by an immediate re-run | 14 | 22 | 1 | 28 | 15 |
 
-- Coverage in run 5, by companies: legal identity, status and group structure 100%; address, industry and roles 99.6%; annual accounts 99.9%; sub-units 75%; contact points 39%; employee count 14.8% (most small companies register none); verified or registered official website 12.6%; company-owned profiles 4.6% (81 accounts); dated news from the company's own site for 19 companies (114 posts); job ads for 5 companies (3 on NAV, 7 ads from 2 careers pages).
-- Found and fixed between runs: a new site's "Hei, verden!" sample post read as news (run 1); a verified site that did not answer on the re-run reported as removed (run 1); Homely's 6 careers-page openings reported as closed on the re-run, because its job list could not be read in time (run 2). The website step's time budget per company also went from 20 to 30 seconds, which cut checks that ran out of time from 24 to 6.
-- The one change left in run 3 is a site that answered slowly the first time and was found on the re-run. That is a real addition, not a false change.
-- Run 4 (after the hand-check fixes) met a slower network: more address lookups failed (14) and more sites were slow on their first visit, so its re-run found 8 more websites and their news and accounts (28 additions, no false removals), and Homely's six ads were not all read in the time budget on the first pass. Since then a website check that did not get an answer gets a second look in the same run, and job ad pages are read four at a time.
-- Run 5 cut the checks that could not finish to 8, and its re-run again reported no removals: its 15 changes are additions from two sites found only on the second visit. One of them (an office-supplies shop) had gambling spam injected into its blog, in Portuguese, Spanish and English, among its own posts; such posts are now left out (offline tests; added after run 5).
-- Run 1's re-run also dropped a registered website (clemenskraft.no) that the first pass could not read in time and kept as registered. The re-run read it: it shows a different company's organisation number, so dropping it was right.
+- **Coverage in run 5, by companies:** legal identity, status and group structure 100%; annual accounts 99.9%; address, industry and roles 99.6%; sub-units 75%; contact points 39%; employee count 14.8% (most small companies register none); verified or registered website 12.6%; company-owned profiles 4.6%; dated news for 19 companies; job ads for 5.
+- **Fixed between runs:** a new site's sample post read as news, slow sites reported as removed, and job ads reported as closed when the list could not be read in time.
+- **Run 5's 15 changes** are additions from two sites that only answered on the second visit.
 
-To smoke-test against the live registry on a random sample of real companies:
+Details are in [`examples/full-run-v5-report.json`](examples/full-run-v5-report.json). Earlier live tests are in the other reports in [`examples/`](examples).
+
+To test on a random sample of real companies:
 
 ```bash
 npx tsx scripts/sample-batch.ts 100 examples/smoke-100.txt
 npx tsx agent/run.ts examples/smoke-100.txt out
 ```
 
-The offline self-test (158 checks) runs against simulated registry, NAV and company-website responses. It covers:
-- one row per input, and a deadline close-out
-- failure handling with no invented values
-- unknown and deleted numbers, and an invalid checksum
-- missing-not-zero rules
-- evidence integrity
-- idempotent re-runs, real change detection, and no false removals during an outage
-- job ads: namesake employers rejected, brand-name ads found by organisation number, inactive ads removed, NAV outage handled
-- websites: verified by organisation number or by name plus registered address; namesake, parked, group (ambiguous) and name-only sites not published; private addresses never contacted; robots.txt respected
-- the website must be the company's own (Builderr's audit of version 3): a registered group site that names several companies, a chain site showing the chain's organisation number and a brand site showing neither name nor number are not published, and nothing is read from them; a company's page on its group's site is verified as that page only; a registered site behind bot protection is kept only when its domain carries the company's name
-- profiles: only handles that are the company's name or its own domain's; the parent group's, a sister company's, the web agency's and the theme's accounts and share buttons left out; no false removals when a site is down or the web is unreachable
-- contacts: role addresses and the main phone number only; a staff member's own email and phone left out
-- the live check's cases: a title naming the company only as a whole, a thin homepage on the company's name domain, a front page redirecting deeper on the same site
-- news: dated posts only, with the publish date from the post's own block or the site's feed (`pubDate`, Atom `published`, never `<updated>`); "Se flere nyheter", archive, product cards, a shop's new-products page, modified-only dates and a neighbour's date left out
-- jobs: single ads only, with the hiring organisation checked (structured data or the ad's title); the careers landing page, FINN and NAV searches, a sister company's ad, the parent's posting, closed ads, postings without an employer or their own ad page, and expired postings left out
-- live openings only (Builderr's feedback on the latest run): a careers page saying "ingen ledige stillinger" with old job data, an ad page saying there is nothing open, an ad redirecting to the list; an open-application line next to real ads does not hide them
-- profiles for this exact company: a group's bare-brand account for a country arm, a national body's account for a local unit, brand accounts on a site that says it is part of a group, a link labelled as the group's
-- more news from the company's own site: a dated post on the homepage, an undeclared WordPress feed; a shop's product feed and a card whose date disagrees with the date in its own address are not news
-- summary: the at-a-glance line, including the revenue trend, and the "What's new" line (order, evidence, the empty case, changes on a re-run); the change list in words, never raw JSON
-- the QA run's cases: a registry update written with a Norwegian time offset keeps its day and is not a change; an old ad on the employer's live Jobylon list is an opening, and one whose page says it is closed is not
-- the full live run's cases: a new site's "Hei, verden!" sample post is not news; a verified site that stops answering on a re-run is not reported as removed, and when it answers again neither it nor its news shows up as new; a job list that cannot be read on a re-run does not close its openings
-- run report: the quality section passes on every fixture and catches a claim with missing evidence or website facts without a verified website
-- input formats, unfamiliar column or key names, and malformed numbers
+### What the offline tests cover
+
+The 158 checks run against simulated registry, NAV and website responses:
+- **Input and output:** one row per input, unusual file formats, invalid numbers, a deadline close-out
+- **Facts:** no invented values when a source fails, missing is not zero, every claim has evidence
+- **Refresh:** identical re-runs, real changes detected, no false removals during an outage
+- **Websites:** group, chain, brand, parked and namesake sites left out; private addresses never contacted; robots.txt respected
+- **Profiles and contacts:** parent, sister-company and web-agency accounts left out; no staff members' personal details
+- **News:** real posts with a publish date only
+- **Jobs:** single, live ads for this exact company only
 
 ## Web app
 
@@ -369,7 +290,7 @@ The code is released under the [MIT License](LICENSE). The data the agent collec
 ## Project layout
 
 ```
-agent/run.ts       batch runner (the evaluator command)
+agent/run.ts       batch runner
 agent/input.ts     input file parsing (txt, csv, jsonl, json, gz)
 agent/profile.ts   per-company research (gather, then assemble), refresh diff, summary
 agent/extract.ts   registry response → claims and evidence

@@ -1,5 +1,5 @@
 {
-  "description": "Live check of the version 5 rules (Builderr's feedback on the latest run: live job openings only, profiles for this exact company, more dated news from the company's own site) on the registered websites of the same 1,000-company sample (examples/smoke-1000.txt). The 45 registered websites that version 4 already leaves out (group, chain, manager, parked and similar sites), or that block outside scripts, were not re-run.",
+  "description": "Live check of the version 5 rules (live job openings only, profiles for this exact company, more dated news from the company's own site) on the registered websites of the same 1,000-company sample (examples/smoke-1000.txt). The 45 registered websites that version 4 already leaves out (group, chain, manager, parked and similar sites), or that block outside scripts, were not re-run.",
   "run_date": "2026-11-01",
   "commit_tested": "4c1f2c111c1d7d8b1e20fab2836626287a7d83ea",
   "how_it_was_run": "As for version 4: agent/website.ts, agent/web.ts and agent/orgnr.ts were downloaded from GitHub at the tested commit, checked by SHA-256 and run in a browser tab on each company's own site, with the company's identity from Enhetsregisteret. The agent's own functions decided the website, the social accounts, the dated news posts and the job ads. robots.txt was honoured.",

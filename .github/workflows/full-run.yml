@@ -1,7 +1,7 @@
-# Full live run of the official command on GitHub's servers, started by hand from the Actions tab.
+# Full live run of the agent on GitHub's servers, started by hand from the Actions tab.
 # It installs with `npm ci`, runs the offline checks, then runs
 #   npx tsx agent/run.ts <input-file> out
-# on real companies (default: the 1,000 drawn from Builderr's company list), runs it again to
+# on real companies (default: 1,000 drawn at random from a list of 411,160 Norwegian companies), runs it again to
 # check that an immediate re-run reports no false changes, and saves the output for download.
 name: Full live run
 

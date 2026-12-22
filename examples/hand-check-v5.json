@@ -1,6 +1,6 @@
 {
  "what": "Hand check of version 5's published website items by a person, Ruby Goyal, on 3 November 2026. She opened each source herself, without the agent's code or Claude's verdicts. Claude's own cross-check of the same items (2 November) is in examples/cross-check-v5.json; both verdicts are listed per item.",
- "sample": "The same 52 items as the cross-check: 16 companies from Builderr's company list whose website version 5 verified on 1 November 2026 (12 drawn at random, 4 whose careers pages the agent read): each verified website, its social accounts, up to three dated news posts, and each job decision.",
+ "sample": "The same 52 items as the cross-check: 16 companies from a list of 411,160 Norwegian companies whose website version 5 verified on 1 November 2026 (12 drawn at random, 4 whose careers pages the agent read): each verified website, its social accounts, up to three dated news posts, and each job decision.",
  "marks": "right, wrong, can't tell",
  "by_source": {
   "site": {
@@ -716,5 +716,5 @@
   "An account named exactly after the site's own short domain (Facebook \"ikskole\" on ikskole.no) is now the company's.",
   "A news post dated only by its WordPress address (\"Påskeferie 2026\", treteam.no/2026/03/27/...) is now dated by the address instead of left out."
  ],
- "left_out_on_purpose": "Handles with a place word the legal name does not carry (fodoslo, InventuraBergenOslo), the bare brand of a regional unit (Personaltjenester for Personaltjenester Telemark AS), a brand that another company named on the site carries (treteam, floyaoffisiell), and open applications: these follow the rules Builderr asked for (the exact company, live openings only)."
+ "left_out_on_purpose": "Handles with a place word the legal name does not carry (fodoslo, InventuraBergenOslo), the bare brand of a regional unit (Personaltjenester for Personaltjenester Telemark AS), a brand that another company named on the site carries (treteam, floyaoffisiell), and open applications: these follow the agent's rules (the exact company, live openings only)."
 }

@@ -1,4 +1,4 @@
-# Lets Signalpost install and run inside a Python virtual environment, for a harness that has uv
+# Lets Signalpost install and run inside a Python virtual environment, for a setup that has uv
 # or pip but no Node. The agent itself is unchanged TypeScript: this only brings its toolchain in
 # as a Python dependency (nodejs-wheel-binaries ships the official Node and npm binaries from
 # PyPI), and then runs the ordinary commands.

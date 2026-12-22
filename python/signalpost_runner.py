@@ -6,7 +6,7 @@ its Node dependencies once with `npm ci`, then runs the command the README gives
 `nodejs-wheel-binaries` installs from PyPI. Every argument is passed straight through, so the
 agent's own flags (`--deadline-seconds`, `--state-dir`, ...) work unchanged.
 
-Two extra commands help a reviewer check the install without a full run:
+Two extra commands help check the install without a full run:
 
     signalpost --selftest     the offline checks (no network)
     signalpost --where        where the repository and the Node binaries are
@@ -91,7 +91,7 @@ def _node_commands():
 
 
 def _ensure_dependencies(root: Path, npm_run) -> None:
-    """`npm ci` on the first run. Later runs skip it, so a scored run is not slowed down."""
+    """`npm ci` on the first run. Later runs skip it, so later runs are not slowed down."""
     marker = root / "node_modules" / ".signalpost-install-ok"
     if marker.is_file():
         return

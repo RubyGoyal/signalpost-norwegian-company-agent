@@ -2,7 +2,7 @@ PRODUCT
 Signalpost Explorer: a public, read-only website for looking up Norwegian companies and checking where every fact comes from. The data comes from Signalpost, an agent that reads the official Brønnøysund registers, NAV's job feed and each company's own verified website. No sign-in, no user accounts, no database, nothing is written.
 
 USERS AND GOALS
-A business researcher, or a judge testing the site, on a laptop or a phone. In under a minute they must be able to:
+A business researcher on a laptop or a phone. In under a minute they must be able to:
 1. Find a company by name or organisation number.
 2. Open it and understand it at a glance.
 3. Check where any fact came from, in one tap, and open the original source.

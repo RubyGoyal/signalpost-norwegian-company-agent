@@ -26,7 +26,7 @@ const K = '910000837'; // registered website disallows robots → not read
 const L = '910000845'; // name-spelled domain shows only the name → not enough
 const M = '910000888'; // registered "website" is a Facebook page → a registered profile, not crawled
 const N = '910000896'; // email-domain site: brand-only title, full legal name in the footer → verified
-// Builderr audit (version 3): the website must be the company's own, not a group, chain or brand site.
+// The website must be the company's own, not a group, chain or brand site.
 const O = '910000918'; // registered website is the parent group's site: names several companies, no org numbers
 const P = '910000926'; // registered website is the chain's site, showing the chain's own org number
 const Q = '910000942'; // registered website is a brand site showing neither the name nor the org number

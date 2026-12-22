@@ -1,14 +1,14 @@
 {
-  "description": "Live test of the submitted agent (commit 86506bbc0142865f7e089de0853d9d61ed8f24f0) on 1,000 companies drawn at random from Builderr's official company list, followed by an immediate re-run to check idempotent refresh.",
+  "description": "Live test of the agent (commit 86506bbc0142865f7e089de0853d9d61ed8f24f0) on 1,000 companies drawn at random from a list of 411,160 Norwegian companies, followed by an immediate re-run to check idempotent refresh.",
   "run_date": "2026-10-21",
   "sample": {
     "file": "examples/smoke-1000.txt",
     "count": 1000,
-    "drawn_from": "https://builderr.ai/signalpost-company-universe-2025.jsonl.gz (411,160 companies)",
+    "drawn_from": "a list of 411,160 Norwegian companies",
     "method": "mulberry32 pseudo-random generator, seed 20261021, 1,000 distinct rows",
     "legal_forms": { "AS": 909, "BRL": 24, "ESEK": 18, "STI": 17, "NUF": 12, "FLI": 9, "SA": 3, "ENK": 2, "other": 6 }
   },
-  "how_it_was_run": "The agent's own source files (agent/brreg.ts, profile.ts, extract.ts, jobs.ts, types.ts, orgnr.ts) were downloaded from GitHub at the submitted commit, checked by SHA-256 against the commit, bundled with esbuild-wasm and run in a browser tab on data.brreg.no (node:crypto/fs/path replaced by browser equivalents). Hiring was run separately from a tab on pam-stilling-feed.nav.no, because NAV's feed only answers its own origin; in that tab annual accounts cannot be read, so the hiring run is used for hiring figures only. Equivalent command: npx tsx agent/run.ts examples/smoke-1000.txt out",
+  "how_it_was_run": "The agent's own source files (agent/brreg.ts, profile.ts, extract.ts, jobs.ts, types.ts, orgnr.ts) were downloaded from GitHub at the tested commit, checked by SHA-256 against the commit, bundled with esbuild-wasm and run in a browser tab on data.brreg.no (node:crypto/fs/path replaced by browser equivalents). Hiring was run separately from a tab on pam-stilling-feed.nav.no, because NAV's feed only answers its own origin; in that tab annual accounts cannot be read, so the hiring run is used for hiring figures only. Equivalent command: npx tsx agent/run.ts examples/smoke-1000.txt out",
   "registry_run_1": {
     "envelope_count": 1000,
     "one_envelope_per_input": true,
@@ -49,7 +49,7 @@
     "requests": 5003,
     "runtime_seconds": 190
   },
-  "agreement_with_builderr_universe_file": {
+  "agreement_with_company_list_file": {
     "note": "The universe file is a snapshot from earlier in 2026; the agent reads the live registers, so some differences are real changes since the snapshot.",
     "legal_name": { "match": 997, "different": 3, "example": "922781745: ARILD NORDHEIM MASKINENTREPRENØR AS is now ARILD NORDHEIM ENTREPRENØR AS" },
     "industry_code": { "match": 981, "different": 18 },

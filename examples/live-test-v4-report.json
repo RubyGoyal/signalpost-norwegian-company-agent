@@ -1,5 +1,5 @@
 {
-  "description": "Live check of the website rules changed after Builderr's audit of version 3, on every website registered in Enhetsregisteret for the 1,000 companies of examples/smoke-1000.txt (drawn at random from Builderr's official company list).",
+  "description": "Live check of the website rules changed after a review of version 3, on every website registered in Enhetsregisteret for the 1,000 companies of examples/smoke-1000.txt (drawn at random from a list of 411,160 Norwegian companies).",
   "run_date": "2026-10-23",
   "commit_tested": "98350c5bf05027ff00881bc888fcbabc6df1de36",
   "how_it_was_run": "agent/website.ts, agent/web.ts and agent/orgnr.ts were downloaded from GitHub at the tested commit, checked by SHA-256 and run in a browser tab on each company's own site (a browser page can read only its own site). Each company's identity came from Enhetsregisteret. The agent's own functions decided: verifyCandidate (is this the company's own site), profilesFrom (social accounts), readSiteActivity (news posts, job ads) and siteContacts. robots.txt was honoured. Seven sites block scripts from other hosts; for those, the homepage and its contact, about and terms pages were searched for the company's organisation number and name instead.",

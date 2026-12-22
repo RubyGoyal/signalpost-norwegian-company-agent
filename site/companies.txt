@@ -1,5 +1,5 @@
 # Companies shown on the Signalpost website: the sample companies in examples/sample-orgnrs.txt,
-# and the companies from Builderr's company list whose own website the agent verified (live check of version five).
+# and companies from the 1,000-company sample whose own website the agent verified (live check of version five).
 923609016
 984851006
 982463718
